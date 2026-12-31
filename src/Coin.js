@@ -1,32 +1,19 @@
-import React from 'react'
-import './Coin.css'
+import React from 'react';
+import './Coin.css';
 
-const Coin = ({image,name,price,volume,pricechange,marketcap}) => {
-    return (
-        <div className="coin-container">
-            <div className="coin-row">
-                <div className="coin">
-                    <img src={image} alt="crypto" />
-                    <h1>{name}</h1>
-                    <p className="coin-symbol"></p>
-                </div>
-                <div className="coin-data">
-                    <p className="coin-price">Rs.{price}</p>
-//                     <p className="coin-volume">Rs.{volume.toLocaleString()}</p>
-                    {pricechange<0 ? (
-                        <p className="coin-percent red">{pricechange.toFixed(2)}%</p>
-                    ):(
-                        <p className="coin-percent green">{pricechange.toFixed(2)}%</p>
-                    )
-                }
-                <p className="coin-marketcap">
-                    Mkt Cap: Rs.{marketcap.toLocaleString()}
-                </p>
-                </div>
-            </div>
-            
-        </div>
-    )
+const money = new Intl.NumberFormat('en-IN', {style:'currency', currency:'INR', maximumFractionDigits:6});
+const h = React.createElement;
+function rupees(n) {
+  return Number.isFinite(n) ? money.format(n) : '—';
 }
-
-export default Coin
+export default function Coin({coin}) {
+  const delta = coin.price_change_percentage_24h;
+  const symbol = coin.symbol.toUpperCase();
+  return h('tr',null,
+    h('th',{scope:'row'},h('b',null,coin.name),h('small',null,symbol)),
+    h('td',null,rupees(coin.current_price)),
+    h('td',{className:delta < 0 ? 'loss' : 'gain'},Number.isFinite(delta) ? (delta > 0 ? '+' : '') + delta.toFixed(2)+'%' : '—'),
+    h('td',null,rupees(coin.total_volume)),
+    h('td',null,rupees(coin.market_cap))
+  );
+}
